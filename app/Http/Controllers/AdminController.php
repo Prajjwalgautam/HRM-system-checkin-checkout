@@ -9,6 +9,7 @@ use App\Models\Task;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
 class AdminController extends Controller
 {
@@ -17,7 +18,13 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        $today = Carbon::today();
+        $user = Auth::user();
+
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
+        $today     = Carbon::today();
         $yesterday = Carbon::yesterday();
 
         $totalEmployees   = Employee::count();
@@ -25,9 +32,9 @@ class AdminController extends Controller
         $absentToday      = max(0, $totalEmployees - $presentToday);
         $presentYesterday = Attendance::whereDate('date', $yesterday)->whereNotNull('check_in')->count();
 
-        $pendingTasks     = Task::where('status', 'pending')->count();
-        $completedTasks   = Task::where('status', 'completed')->count();
-        $inProgressTasks  = Task::where('status', 'in_progress')->count();
+        $pendingTasks    = Task::where('status', 'pending')->count();
+        $completedTasks  = Task::where('status', 'completed')->count();
+        $inProgressTasks = Task::where('status', 'in_progress')->count();
 
         $recentCheckins = Attendance::with(['employee.user'])
             ->whereDate('date', $today)
@@ -52,6 +59,12 @@ class AdminController extends Controller
      */
     public function employees()
     {
+        $user = Auth::user();
+
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $employees = Employee::with([
             'user',
             'todayAttendance',
@@ -66,9 +79,15 @@ class AdminController extends Controller
      */
     public function showEmployee($id)
     {
+        $user = Auth::user();
+
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $employee = Employee::with([
             'user',
-            'tasks' => fn($q) => $q->orderBy('due_date', 'asc'),
+            'tasks'       => fn($q) => $q->orderBy('due_date', 'asc'),
             'attendances' => fn($q) => $q->orderByDesc('date')->limit(30),
         ])->findOrFail($id);
 
@@ -80,6 +99,11 @@ class AdminController extends Controller
      */
     public function checkIn(Request $request)
     {
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $validated = $request->validate([
             'employee_id' => 'required|exists:employees,id',
         ]);
@@ -92,12 +116,16 @@ class AdminController extends Controller
         return back()->with('success', 'Checked in successfully at ' . now()->format('h:i A'));
     }
 
-
     /**
      * Handle employee check-out (admin-triggered).
      */
     public function checkOut(Request $request)
     {
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $validated = $request->validate([
             'employee_id' => 'required|exists:employees,id',
         ]);
@@ -110,12 +138,40 @@ class AdminController extends Controller
         $checkOut = now();
 
         $attendance->update([
-            'check_out'      => $checkOut,
-            'working_hours'  => round($checkOut->diffInMinutes($checkIn) / 60, 2),
-            'status'         => 'present',
+            'check_out'     => $checkOut,
+            'working_hours' => round($checkOut->diffInMinutes($checkIn) / 60, 2),
+            'status'        => 'present',
         ]);
 
         return back()->with('success', 'Checked out successfully at ' . $checkOut->format('h:i A'));
+    }
+
+    /**
+     * Assign a new task to an employee.
+     */
+    public function storeTask(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
+        $validated = $request->validate([
+            'employee_id' => 'required|exists:employees,id',
+            'title'       => 'required|string|max:255',
+            'description' => 'required|string',
+            'due_date'    => 'nullable|date',
+        ]);
+
+        Task::create([
+            'employee_id' => $validated['employee_id'],
+            'title'       => $validated['title'],
+            'description' => $validated['description'],
+            'due_date'    => $validated['due_date'],
+            'status'      => 'pending',
+        ]);
+
+        return back()->with('success', 'Task assigned successfully!');
     }
 
     /**
@@ -123,6 +179,11 @@ class AdminController extends Controller
      */
     public function updateTaskStatus(Request $request, $id)
     {
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $validated = $request->validate([
             'status' => 'required|in:pending,in_progress,completed',
         ]);
@@ -141,6 +202,11 @@ class AdminController extends Controller
      */
     public function storeEmployee(Request $request)
     {
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $validated = $request->validate([
             'name'       => 'required|string|max:255',
             'email'      => 'required|email|unique:users,email',
@@ -170,10 +236,15 @@ class AdminController extends Controller
     }
 
     /**
-     * Show tasks page (no filters).
+     * Show tasks page.
      */
     public function tasks()
     {
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $employees = Employee::with('user')->orderBy('id')->get();
         $tasks = Task::with(['employee.user'])
             ->orderByRaw("CASE WHEN status = 'pending' THEN 0 WHEN status = 'in_progress' THEN 1 ELSE 2 END")
@@ -185,68 +256,66 @@ class AdminController extends Controller
     }
 
     /**
-     * Store (assign) a new task to an employee.
+     * Update employee details.
      */
-    public function storeTask(Request $request)
-    {
-        $validated = $request->validate([
-            'employee_id' => 'required|exists:employees,id',
-            'title'       => 'required|string|max:255',
-            'description' => 'required|string',
-            'due_date'    => 'nullable|date',
-        ]);
-
-        Task::create([
-            'employee_id' => $validated['employee_id'],
-            'title'       => $validated['title'],
-            'description' => $validated['description'],
-            'status'      => 'pending',
-            'due_date'    => $validated['due_date'] ?? null,
-        ]);
-
-        return back()->with('success', 'Task assigned successfully!');
-    }
     public function updateEmployee(Request $request, $id)
     {
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $employee = Employee::findOrFail($id);
+
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $employee->user_id,
+            'name'       => 'required|string|max:255',
+            'email'      => 'required|email|max:255|unique:users,email,' . $employee->user_id,
             'department' => 'nullable|string|max:255',
-            'position' => 'nullable|string|max:255',
+            'position'   => 'nullable|string|max:255',
         ]);
 
-        // Update user details
         $employee->user->update([
-            'name' => $request->name,
+            'name'  => $request->name,
             'email' => $request->email,
         ]);
 
-        // Update employee details
         $employee->update([
             'department' => $request->department,
-            'position' => $request->position,
+            'position'   => $request->position,
         ]);
 
         return redirect()->back()->with('success', 'Employee details updated successfully.');
     }
+
+    /**
+     * Delete employee + related user.
+     */
     public function destroyEmployee($id)
     {
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return redirect()->route('login')->with('error', 'Unauthorized access');
+        }
+
         $employee = Employee::findOrFail($id);
 
-        // Delete associated user
         $employee->user()->delete();
-
-        // Delete employee record
         $employee->delete();
 
         return redirect()->route('admin.employees')->with('success', 'Employee deleted successfully.');
     }
 
+    /**
+     * API dashboard (JSON).
+     */
     public function apiDashboard(Request $request)
     {
-        // Same logic as dashboard
-        $today = Carbon::today();
+        $user = Auth::user();
+        if (!$user || !$user->is_admin) {
+            return response()->json(['error' => 'Unauthorized access'], 401);
+        }
+
+        $today     = Carbon::today();
         $yesterday = Carbon::yesterday();
 
         $totalEmployees   = Employee::count();
@@ -254,9 +323,9 @@ class AdminController extends Controller
         $absentToday      = max(0, $totalEmployees - $presentToday);
         $presentYesterday = Attendance::whereDate('date', $yesterday)->whereNotNull('check_in')->count();
 
-        $pendingTasks     = Task::where('status', 'pending')->count();
-        $completedTasks   = Task::where('status', 'completed')->count();
-        $inProgressTasks  = Task::where('status', 'in_progress')->count();
+        $pendingTasks    = Task::where('status', 'pending')->count();
+        $completedTasks  = Task::where('status', 'completed')->count();
+        $inProgressTasks = Task::where('status', 'in_progress')->count();
 
         $recentCheckins = Attendance::with(['employee.user'])
             ->whereDate('date', $today)
@@ -265,14 +334,14 @@ class AdminController extends Controller
             ->get();
 
         return response()->json([
-            'totalEmployees' => $totalEmployees,
-            'presentToday' => $presentToday,
-            'absentToday' => $absentToday,
+            'totalEmployees'   => $totalEmployees,
+            'presentToday'     => $presentToday,
+            'absentToday'      => $absentToday,
             'presentYesterday' => $presentYesterday,
-            'pendingTasks' => $pendingTasks,
-            'completedTasks' => $completedTasks,
-            'inProgressTasks' => $inProgressTasks,
-            'recentCheckins' => $recentCheckins
+            'pendingTasks'     => $pendingTasks,
+            'completedTasks'   => $completedTasks,
+            'inProgressTasks'  => $inProgressTasks,
+            'recentCheckins'   => $recentCheckins,
         ]);
     }
 }

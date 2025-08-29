@@ -3,47 +3,71 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use Tymon\JWTAuth\Facades\JWTAuth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Exceptions\TokenExpiredException;
 use Tymon\JWTAuth\Exceptions\TokenInvalidException;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class JWTAuthenticate
 {
     /**
      * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
      */
-    public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
         try {
-            // Try to get token from various sources
-            $token = $request->bearerToken() ?? $request->token ?? $request->input('token');
+            $token = $this->extractToken($request);
 
-            if (!$token) {
-                return response()->json(['error' => 'Token not provided'], 401);
+            if (! $token) {
+                return $this->unauthenticated($request, 'Please login to continue.');
             }
 
-            // Set token and authenticate
             $user = JWTAuth::setToken($token)->authenticate();
 
-            if (!$user) {
-                return response()->json(['error' => 'User not found'], 404);
+            if (! $user) {
+                return $this->unauthenticated($request, 'Invalid session. Please login again.');
             }
 
-            // Add user to request for controller access
-            auth()->setUser($user);
+            // Set the authenticated user in the app
+            Auth::setUser($user);
         } catch (TokenExpiredException $e) {
-            return response()->json(['error' => 'Token expired'], 401);
+            return $this->unauthenticated($request, 'Session expired. Please login again.');
         } catch (TokenInvalidException $e) {
-            return response()->json(['error' => 'Token invalid'], 401);
+            return $this->unauthenticated($request, 'Invalid session. Please login again.');
         } catch (JWTException $e) {
-            return response()->json(['error' => 'Token absent'], 401);
+            return $this->unauthenticated($request, 'Please login to continue.');
         }
 
         return $next($request);
+    }
+
+    /**
+     * Extract JWT token from Authorization header or HttpOnly cookie.
+     */
+    protected function extractToken(Request $request): ?string
+    {
+        $header = $request->header('Authorization');
+
+        if ($header && preg_match('/^Bearer\\s+(.+)$/i', $header, $matches)) {
+            return trim($matches[1]);
+        }
+
+        // Fallback: check for JWT in cookie
+        return $request->cookie('jwt_token') ?: null;
+    }
+
+    /**
+     * Handle unauthenticated cases for API and Web routes.
+     */
+    protected function unauthenticated(Request $request, string $message)
+    {
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json(['message' => $message], 401);
+        }
+
+        return redirect()->route('login')->with('error', $message);
     }
 }

@@ -34,10 +34,9 @@ class ForgotPasswordController extends Controller
 
         // Always respond the same to avoid account enumeration
         if ($user) {
-            // Optional: prevent spamming; only one fresh OTP per minute
+
             $latest = PasswordOtp::where('user_id', $user->id)->latest()->first();
             if ($latest && $latest->created_at->gt(now()->subMinute())) {
-                // silently continue (will reuse logic below to send again or just proceed)
             }
 
             // Create a 6-digit OTP valid for 10 minutes
@@ -112,6 +111,6 @@ class ForgotPasswordController extends Controller
             ->where('id', '!=', $otp->id)
             ->delete();
 
-        return redirect()->route('login')->with('status', 'Password reset successful. Please log in.');
+        return redirect()->route('welcome')->with('status', 'Password reset successful. Please log in.');
     }
 }

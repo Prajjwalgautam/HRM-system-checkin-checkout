@@ -44,13 +44,10 @@
             background: var(--sidebar-bg);
             color: var(--sidebar-color);
             transition: transform 0.3s ease;
-            will-change: transform;
             z-index: 1000;
-          
             transform: translateX(0);
         }
 
-        /* Desktop collapse (JS toggles .collapsed) */
         #sidebar.collapsed {
             transform: translateX(-100%);
         }
@@ -94,7 +91,6 @@
             background: var(--content-bg);
         }
         
-        /* Content when sidebar is collapsed */
         #sidebar.collapsed + #content {
             width: 100%;
             margin-left: 0;
@@ -108,9 +104,7 @@
             position: sticky;
             top: 0;
             z-index: 999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            text-align: center;
             color: var(--text-light);
             font-weight: 600;
             letter-spacing: .5px;
@@ -123,7 +117,7 @@
             border: none;
             border-radius: 15px;
             transition: all 0.3s ease;
-                box-shadow: 0 0px 5px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 0px 5px rgba(0, 0, 0, 0.1);
         }
 
         .card-body {
@@ -136,7 +130,7 @@
             box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
         }
 
-        /* Inputs & Buttons Rounded */
+        /* Inputs & Buttons */
         input.form-control, select.form-select, textarea.form-control {
             border-radius: 50px !important;
             padding: 10px 15px;
@@ -159,7 +153,7 @@
             box-shadow: 0 8px 18px rgba(0,0,0,0.15);
         }
 
-        /* Edge Toggle Button */
+        /* Sidebar toggle button */
         #sidebarEdgeToggle {
             position: fixed;
             top: 32px;
@@ -181,50 +175,24 @@
             padding: 0;
         }
         
-        #sidebarEdgeToggle:active { 
-            transform: scale(0.96); 
-        }
+        #sidebarEdgeToggle:active { transform: scale(0.96); }
 
-        /* When sidebar is collapsed */
-        #sidebar.collapsed ~ #sidebarEdgeToggle {
-            left: -15px;
-        }
+        #sidebar.collapsed ~ #sidebarEdgeToggle { left: -15px; }
 
-        /* Mobile behavior: sidebar hidden by default, content full width */
         @media (max-width: 768px) {
-            #sidebar { 
-                transform: translateX(-100%); 
-            }
-            
-            #sidebar.active { 
-                transform: translateX(0); 
-            }
-            
-            #content { 
-                width: 100%; 
-                margin-left: 0; 
-            }
-            
-            #sidebarEdgeToggle {
-                left: -15px;
-            }
-            
-            #sidebar.active ~ #sidebarEdgeToggle {
-                left: calc(var(--sidebar-width) - 15px);
-            }
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.active { transform: translateX(0); }
+            #content { width: 100%; margin-left: 0; }
+            #sidebarEdgeToggle { left: -15px; }
+            #sidebar.active ~ #sidebarEdgeToggle { left: calc(var(--sidebar-width) - 15px); }
         }
         
-       
-        .alert {
-            border-radius: 50px;
-            border: none;
-        }
+        .alert { border-radius: 50px; border: none; }
         
-        /* DataTables customization */
+        /* DataTables */
         .dataTables_wrapper .dataTables_length,
         .dataTables_wrapper .dataTables_filter,
         .dataTables_wrapper .dataTables_info,
-        .dataTables_wrapper .dataTables_processing,
         .dataTables_wrapper .dataTables_paginate {
             color: var(--text-color);
         }
@@ -235,15 +203,8 @@
             padding: 5px 15px;
         }
         
-        .table {
-            color: var(--text-color);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-        
-        .table-hover tbody tr:hover {
-            background-color: rgba(59, 130, 246, 0.1);
-        }
+        .table { color: var(--text-color); border-radius: 10px; overflow: hidden; }
+        .table-hover tbody tr:hover { background-color: rgba(59, 130, 246, 0.1); }
     </style>
     
     @stack('styles')
@@ -286,14 +247,17 @@
                             <a href="{{ route('employee.tasks') }}">My Tasks</a>
                         </li>
                     @endif
-                    <li class="mt-4">
-                        <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                            Logout
-                        </a>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                            @csrf
-                        </form>
-                    </li>
+                   <li class="mt-4">
+    <a href="#"
+       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+        Logout
+    </a>
+
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+        @csrf
+    </form>
+</li>
+
                 @endif
             </ul>
         </nav>
@@ -303,7 +267,7 @@
         <!-- Page Content -->
         <div id="content">
             <!-- Top Navbar -->
-            <nav class="top-navbar navbar navbar-expand-lg">
+            <nav class="top-navbar">
                 @if(auth()->check())
                     {{ auth()->user()->is_admin ? 'Admin Dashboard' : 'Employee Dashboard' }}
                 @else
@@ -344,7 +308,7 @@
     <!-- Custom Script -->
     <script>
         $(document).ready(function () {
-            // Keep your active link & DataTables
+            // Highlight active sidebar link
             var current = location.pathname;
             $('#sidebar ul li a').each(function(){
                 if($(this).attr('href') === current){
@@ -352,45 +316,32 @@
                 }
             });
             
-            // Initialize DataTables if table exists
+            // Initialize DataTables
             if ($('.dataTable').length) {
                 $('.dataTable').DataTable({
                     responsive: true,
-                    language: {
-                        search: "_INPUT_",
-                        searchPlaceholder: "Search..."
-                    }
+                    language: { search: "_INPUT_", searchPlaceholder: "Search..." }
                 });
             }
 
             const $sidebar = $('#sidebar');
             const $btn = $('#sidebarEdgeToggle');
-            const $content = $('#content');
-
             const isMobile = () => window.innerWidth <= 768;
 
             function setButton(open) {
-       
-                if (open) {
-                    $btn.html('&#10094;'); 
-                } else {
-                    $btn.html('&#10095;'); 
-                }
+                $btn.html(open ? '&#10094;' : '&#10095;');
             }
 
             function initState() {
                 if (isMobile()) {
-       
                     $sidebar.removeClass('collapsed').removeClass('active');
                     setButton(false);
                 } else {
-                    // Desktop: sidebar shown by default
-                    $sidebar.removeClass('collapsed'); 
+                    $sidebar.removeClass('collapsed');
                     setButton(true);
                 }
             }
 
-            // Toggle sidebar
             $btn.on('click', function () {
                 if (isMobile()) {
                     const open = $sidebar.hasClass('active');
@@ -403,22 +354,17 @@
                 }
             });
 
-            // Close sidebar when clicking outside on mobile
             $(document).on('click', function(e) {
                 if (isMobile() && $sidebar.hasClass('active')) {
-                    if (!$(e.target).closest('#sidebar').length && 
-                        !$(e.target).is('#sidebarEdgeToggle')) {
+                    if (!$(e.target).closest('#sidebar').length && !$(e.target).is('#sidebarEdgeToggle')) {
                         $sidebar.removeClass('active');
                         setButton(false);
                     }
                 }
             });
 
-            // Initialize and update on resize
             initState();
-            $(window).on('resize', function () {
-                initState();
-            });
+            $(window).on('resize', initState);
         });
     </script>
     

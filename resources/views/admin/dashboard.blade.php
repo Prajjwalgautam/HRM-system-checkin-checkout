@@ -18,7 +18,7 @@
 <div class="row g-4 mb-4">
     <div class="col-md-4">
         <div class="card border-start border-primary border-4 h-100">
-            <div class="card-body" >
+            <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h6 class="mb-1">Total Employees</h6>
@@ -27,11 +27,11 @@
                 </div>
                 <div class="mt-3">
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="">Present Today</span>
+                        <span>Present Today</span>
                         <span class="fw-bold text-success">{{ $presentToday }}</span>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span class="">Absent Today</span>
+                        <span>Absent Today</span>
                         <span class="fw-bold text-danger">{{ $absentToday }}</span>
                     </div>
                 </div>
@@ -41,24 +41,24 @@
 
     <div class="col-md-4">
         <div class="card border-start border-warning border-4 h-100">
-            <div class="card-body" >
+            <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class=" mb-1">Tasks Overview</h6>
+                        <h6 class="mb-1">Tasks Overview</h6>
                         <h3 class="mb-0">{{ $pendingTasks + $inProgressTasks + $completedTasks }}</h3>
                     </div>
                 </div>
                 <div class="mt-3">
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="">Pending</span>
+                        <span>Pending</span>
                         <span class="fw-bold text-warning">{{ $pendingTasks }}</span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="">In Progress</span>
+                        <span>In Progress</span>
                         <span class="fw-bold text-info">{{ $inProgressTasks }}</span>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span class="">Completed</span>
+                        <span>Completed</span>
                         <span class="fw-bold text-success">{{ $completedTasks }}</span>
                     </div>
                 </div>
@@ -71,8 +71,7 @@
 <div class="row">
     <div class="col-12">
         <div class="card" style="min-height: 50vh;">
-       
-            <div class="card-body" >
+            <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
@@ -113,19 +112,19 @@
                                         @endif
                                     </td>
                                     <td>
-                                      <button 
-                                          class="btn btn-primary btn-round" 
-                                          data-bs-toggle="modal"
-                                          data-bs-target="#assignTaskModal"
-                                          data-employee-id="{{ $attendance->employee->id }}"
-                                          data-employee-name="{{ $attendance->employee->user->name }}">
-                                          Assign Task
-                                      </button>
+                                        <button 
+                                            class="btn btn-primary btn-round" 
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#assignTaskModal"
+                                            data-employee-id="{{ $attendance->employee->id }}"
+                                            data-employee-name="{{ $attendance->employee->user->name }}">
+                                            Assign Task
+                                        </button>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center py-4 ">
+                                    <td colspan="6" class="text-center py-4">
                                         <p class="mb-0">No check-ins yet today</p>
                                     </td>
                                 </tr>
@@ -143,38 +142,38 @@
   <div class="modal-dialog modal-lg">
     <form action="{{ route('admin.employee.store') }}" method="POST">
         @csrf
-        <div class="modal-content" >
+        <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title text-muted" id="addEmployeeLabel">Add New Employee</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body row g-3">
                 <div class="col-md-6">
-                    <label class="form-label  text-muted">Full Name</label>
+                    <label class="form-label text-muted">Full Name</label>
                     <input type="text" name="name" class="form-control" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label  text-muted">Email</label>
+                    <label class="form-label text-muted">Email</label>
                     <input type="email" name="email" class="form-control" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label  text-muted">Password</label>
+                    <label class="form-label text-muted">Password</label>
                     <input type="password" name="password" class="form-control" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label  text-muted">Department</label>
+                    <label class="form-label text-muted">Department</label>
                     <input type="text" name="department" class="form-control" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label  text-muted">Salary</label>
+                    <label class="form-label text-muted">Salary</label>
                     <input type="text" name="salary" class="form-control" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label  text-muted">Position</label>
+                    <label class="form-label text-muted">Position</label>
                     <input type="text" name="position" class="form-control" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label  text-muted">Hire Date</label>
+                    <label class="form-label text-muted">Hire Date</label>
                     <input type="date" name="hire_date" class="form-control" value="{{ now()->toDateString() }}" required>
                 </div>
             </div>
@@ -190,41 +189,36 @@
 <!-- Assign Task Modal -->
 <div class="modal fade" id="assignTaskModal" tabindex="-1" aria-labelledby="assignTaskLabel" aria-hidden="true">
   <div class="modal-dialog">
- <form action="{{ route('admin.tasks.store') }}" method="POST">
-    @csrf
-    <input type="hidden" name="employee_id" id="assign-employee-id">
-    <div class="modal-content" style="background: white; color: black;">
-        <div class="modal-header border-0">
-            <h5 class="modal-title">Assign Task to <span id="assign-employee-name"></span></h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-
-        <div class="modal-body">
-            <!-- Floating input for Title -->
-            <div class="form-floating mb-3">
-                <input type="text" name="title" class="form-control" id="task-title" placeholder="Title" required>
-                <label for="task-title">Title</label>
+    <form action="{{ route('admin.tasks.store') }}" method="POST">
+        @csrf
+        <input type="hidden" name="employee_id" id="assign-employee-id">
+        <div class="modal-content" style="background: white; color: black;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title">Assign Task to <span id="assign-employee-name"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
 
-            <!-- Floating textarea for Description -->
-            <div class="form-floating mb-3">
-                <textarea name="description" class="form-control" id="task-description" placeholder="Description" style="height: 100px;" required></textarea>
-                <label for="task-description">Description</label>
+            <div class="modal-body">
+                <div class="form-floating mb-3">
+                    <input type="text" name="title" class="form-control" id="task-title" placeholder="Title" required>
+                    <label for="task-title">Title</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <textarea name="description" class="form-control" id="task-description" placeholder="Description" style="height: 100px;" required></textarea>
+                    <label for="task-description">Description</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="date" name="due_date" class="form-control" id="task-due-date" placeholder="Due Date">
+                    <label for="task-due-date">Due Date</label>
+                </div>
             </div>
 
-            <!-- Floating input for Due Date -->
-            <div class="form-floating mb-3">
-                <input type="date" name="due_date" class="form-control" id="task-due-date" placeholder="Due Date">
-                <label for="task-due-date">Due Date</label>
+            <div class="modal-footer border-0 mt-3">
+                <button type="button" class="btn btn-secondary btn-round" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success btn-round">Assign Task</button>
             </div>
         </div>
-
-        <div class="modal-footer border-0 mt-3">
-            <button type="button" class="btn btn-secondary btn-round" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success btn-round">Assign Task</button>
-        </div>
-    </div>
-</form>
+    </form>
   </div>
 </div>
 @endsection

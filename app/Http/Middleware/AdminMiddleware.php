@@ -14,7 +14,6 @@ class AdminMiddleware
         }
 
         if (! Auth::guard('web')->user()->is_admin) {
-            // redirect non-admins to their dashboard (or abort 403)
             return redirect()->route('employee.dashboard');
         }
 

@@ -53,31 +53,27 @@
                                 </span>
                             </td>
                             <td>
-                                <form action="{{ route('employee.tasks.updateStatus', $task->id) }}" method="POST" class="d-inline">
+                                <form action="{{ route('employee.tasks.updateStatus', $task) }}" method="POST" class="d-flex gap-2">
                                     @csrf
-                                    <div class="btn-group btn-group-sm">
-                                    <button type="submit" name="status" value="pending" 
-        class="btn btn-sm btn-outline-secondary rounded-pill hover-float @if($task->status==='pending') active @endif" 
-        style="    height: 41px;
-    margin: 2px;">
-    Pending
-</button>
+                                    <button name="status" value="in_progress" type="submit"
+                                        class="btn btn-sm btn-outline-primary rounded-pill hover-shadow"
+                                        @if($task->status === 'in_progress' || $task->status === 'completed') disabled @endif>
+                                        Start
+                                    </button>
 
-                                        <button type="submit" name="status" value="in_progress"   style="    height: 41px;
-    margin: 2px;" class="btn btn-outline-primary rounded-pill hover-float @if($task->status==='in_progress') active @endif">
-                                            InProgress
-                                        </button>
-                                        <button type="submit" name="status" value="completed"  style="    height: 41px;
-    margin: 2px;" class="btn btn-outline-success rounded-pill hover-float @if($task->status==='completed') active @endif">
-                                            Completed
-                                        </button>
-                                    </div>
+                                    <button name="status" value="completed" type="submit"
+                                        class="btn btn-sm btn-success rounded-pill hover-shadow"
+                                        @if($task->status === 'completed') disabled @endif>
+                                        Complete
+                                    </button>
                                 </form>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">No tasks found</td>
+                            <td colspan="5" class="text-center py-4">
+                                No tasks found.
+                            </td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -87,34 +83,11 @@
     </div>
 </div>
 
-@push('scripts')
 <style>
-    /* Rounded input fields */
-    .form-control {
-        border-radius: 50px;
-        padding: 0.5rem 1rem;
-    }
-
-    /* Floating hover effect */
-    .hover-float {
+    .hover-shadow:hover {
+        transform: translateY(-3px);
+        box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.15);
         transition: all 0.2s ease-in-out;
     }
-    .hover-float:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    /* Rounded table badges */
-    .badge {
-        border-radius: 50px;
-        padding: 0.4em 0.8em;
-    }
 </style>
-
-<script>
-    $(function() {
-        $('#tasksTable').DataTable();
-    });
-</script>
-@endpush
 @endsection

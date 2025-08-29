@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->text('description');
-            $table->date('due_date');
+            $table->date('due_date')->nullable();
             $table->string('status')->default('pending'); // pending|in_progress|completed
             $table->dateTime('completed_at')->nullable();
             $table->timestamps();
